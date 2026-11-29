@@ -8,7 +8,9 @@ import * as TabsComponents from 'fumadocs-ui/components/tabs';
 import {WikiGraph} from "@/components/full-wiki-graph";
 import { GreedCalc } from "@/components/greed-calc";
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
-import { Meteors } from "@/components/ui/meteors"
+import { Meteors } from "@/components/ui/meteors";
+import { ImageZoom } from './image-zoom';
+
 
 export function getMDXComponents(components?: MDXComponents) {
   return {

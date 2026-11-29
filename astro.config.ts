@@ -62,7 +62,7 @@ export default defineConfig({
       tailwindcss(),
     ],
     ssr: {
-      noExternal: ["c15t", "@c15t/astro"],
+      noExternal: ["c15t", "@c15t/astro", 'fumadocs-ui', 'react-medium-image-zoom'],
     },
     environments: {
       prerender: {

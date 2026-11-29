@@ -1,32 +1,53 @@
 ---
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 
 interface Props {
   src?: string | ImageMetadata;
   alt?: string;
+  class?: string;
   [key: string]: any;
 }
 
-const { src, alt = '', ...rest } = Astro.props;
+const { src, alt = '', class: className, ...rest } = Astro.props;
 
 // Dynamically load all images from src/assets/images
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/images/**/*.{jpeg,jpg,png,gif,webp,avif}'
 );
 
-const isMetadata = typeof src === 'object' && src !== null;
+let metadata: ImageMetadata | null = null;
 
-const assetPath =
-  typeof src === 'string' && src.startsWith('/images/')
-    ? `/src/assets${src}`
-    : null;
+if (typeof src === 'object' && src !== null) {
+  metadata = src;
+} else if (typeof src === 'string' && src.startsWith('/images/')) {
+  const assetPath = `/src/assets${src}`;
+  if (images[assetPath]) {
+    metadata = (await images[assetPath]()).default;
+  }
+}
+
+// Run Astro's asset optimization on local images, matching <Image />
+const optimized = metadata ? await getImage({ src: metadata }) : null;
+
+const resolvedSrc = optimized
+  ? optimized.src
+  : typeof src === 'string'
+    ? src
+    : '';
+const imgAttributes = optimized
+  ? optimized.attributes
+  : { loading: 'lazy' as const };
 ---
 
-{isMetadata ? (
-  <Image src={src} alt={alt} {...rest} />
-) : assetPath && images[assetPath] ? (
-  <Image src={images[assetPath]()} alt={alt} {...rest} />
-) : (
-  <img src={src} alt={alt} loading="lazy" {...rest} />
+{resolvedSrc && (
+  <ImageZoom
+    client:visible
+    src={resolvedSrc}
+    alt={alt}
+    className={className}
+    {...imgAttributes}
+    {...rest}
+  />
 )}
