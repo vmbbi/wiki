@@ -67,7 +67,7 @@ export default defineConfig({
     environments: {
       prerender: {
         resolve: {
-          noExternal: ["c15t", "@c15t/astro"],
+          noExternal: ["c15t", "@c15t/astro", 'fumadocs-ui', 'react-medium-image-zoom'],
         },
       },
     },
